@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/blood_db?useSSL=false&serverTimezone=UTC
+    username: root
+    password: 1234
+  redis:
+    host: localhost
+    port: 6379
+    password: 123456
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+server:
+  port: 8080  # 供小程序和设备调用的端口
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.medical.blood.entity
+wx:
+  miniapp:
+    app-id: 你的小程序appId
+    secret: 你的小程序secret
+    # 消息模板ID（在微信公众平台配置）
+    template:
+      result_notify: 结果通知模板ID  # 如："TM0001"
+      device_warning: 设备提醒模板ID
+      appointment_success: 预约成功模板ID
+      blood_time_remind: 采血时间提醒模板ID

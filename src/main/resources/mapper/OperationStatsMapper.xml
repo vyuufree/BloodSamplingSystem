@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medical.blood.mapper.OperationStatsMapper">
+
+    <!-- 统计设备使用量：按设备ID分组，计数采血记录 -->
+    <select id="countDeviceUsage" resultType="java.util.Map">
+        SELECT device_id AS key, COUNT(*) AS value
+        FROM blood_collection
+        WHERE collection_time BETWEEN #{startTime} AND #{endTime}
+        GROUP BY device_id
+    </select>
+
+    <!-- 统计检测项目分布：关联订单表与项目表，按项目名称分组 -->
+    <select id="countTestItemDistribution" resultType="java.util.Map">
+        SELECT ti.item_name AS key, COUNT(po.id) AS value
+        FROM payment_order po
+            LEFT JOIN test_item ti ON FIND_IN_SET(ti.id, po.test_item_ids)
+        WHERE po.create_time BETWEEN #{startTime} AND #{endTime}
+        GROUP BY ti.item_name
+    </select>
+
+    <!-- 统计用户增长趋势：按注册日期分组 -->
+    <select id="countUserGrowth" resultType="java.util.Map">
+        SELECT DATE(create_time) AS key, COUNT(*) AS value
+        FROM user
+        WHERE create_time BETWEEN #{startTime} AND #{endTime}
+        GROUP BY DATE(create_time)
+    </select>
+
+    <!-- 统计日均订单量：总订单数/天数 -->
+    <select id="countDailyOrderAvg" resultType="java.lang.Integer">
+        SELECT COUNT(id) / DATEDIFF(#{endTime}, #{startTime})
+        FROM payment_order
+        WHERE create_time BETWEEN #{startTime} AND #{endTime}
+    </select>
+</mapper>
